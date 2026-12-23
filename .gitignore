@@ -3,6 +3,10 @@
 /build/
 /tmp/
 *.zip
+*.vertex
+*.docx
+*.xls
+*.tsv
 *.tgz
 
 # Local state and secrets / 本机状态和密钥

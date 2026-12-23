@@ -24,7 +24,7 @@ def check(ok, message):
 def verify_zip():
     expected = {"Vertex.html", "Start Vertex.cmd", "Start Vertex.sh",
                 "runtime/bridge.py", "runtime/NOTICE.txt"}
-    expected.update(("README.md", "docs/guide.md", "docs/vertex-en.png", "docs/vertex-zh.png"))
+    expected.update(("README.md", "docs/guide.md", "docs/formats.md", "docs/codex.md", "Oscillator.vertex", "docs/vertex-en.png", "docs/vertex-zh.png"))
     expected.update(p for p in ("LICENSE", "LICENSE.md") if (ROOT / p).is_file())
     with zipfile.ZipFile(APP.with_suffix(".zip")) as archive:
         check(sorted(archive.namelist()) == sorted("Vertex/" + f for f in expected),

@@ -1,0 +1,281 @@
+/* Local workspace / 本机资料库 */
+.brand .project {
+  max-width: 145px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.navscroll .lib-quick {
+  color: var(--deep);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.lib-group {
+  margin: 0 0 23px;
+}
+.lib-group h4,
+.lib-modal h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 7px;
+  letter-spacing: 0.02em;
+}
+.lib-group small {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.lib-home h1,
+.lib-reader h1,
+.lib-pair,
+.lib-end,
+.lib-issues,
+.lib-modal,
+.navscroll .navlink {
+  overflow-wrap: anywhere;
+}
+.lib-home h1 .square,
+.lib-unlink,
+.lib-file > button.lib-unlink {
+  color: var(--muted);
+}
+.lib-home h1 {
+  margin-bottom: 8px;
+}
+.lib-meta {
+  color: var(--muted);
+  margin: 0 0 27px;
+  font-size: 13px;
+}
+.lib-drop {
+  border: 1.5px dashed var(--violet-line, #c5bbef);
+  text-align: center;
+  border-radius: 20px;
+  padding: 52px 25px 26px;
+  background: linear-gradient(130deg, var(--lav), var(--surface) 72%);
+  margin-top: 32px;
+}
+.lib-drop > svg {
+  color: var(--violet);
+  margin: 0 auto 15px;
+}
+.lib-drop h2 {
+  margin: 4px 0;
+}
+.lib-choices,
+.lib-pair,
+.lib-file,
+.lib-progress,
+.lib-share label,
+.lib-file-name,
+.lib-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lib-choices {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 24px 0 18px;
+}
+.lib-progress {
+  justify-content: space-between;
+  font-size: 14px;
+  background: var(--lav);
+  color: var(--deep);
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin-bottom: 19px;
+  overflow-wrap: anywhere;
+}
+.lib-file,
+.lib-pair {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--raised);
+  padding-right: 7px;
+  margin: 6px 0;
+  gap: 4px;
+}
+.lib-file:hover,
+.lib-pair:hover {
+  border-color: var(--violet-line, #c5bbef);
+}
+.lib-pair > svg {
+  color: var(--teal);
+  flex-shrink: 0;
+}
+.lib-end,
+.lib-file-name {
+  padding: 10px 12px;
+  min-width: 0;
+  gap: 11px;
+  text-align: left;
+  color: var(--ink);
+  font-weight: 500;
+  justify-content: flex-start;
+  flex: 1;
+}
+.lib-end {
+  font-size: 13px;
+}
+.lib-file-name {
+  font-size: 14px;
+}
+.lib-end:hover,
+.lib-file-name:hover,
+.lib-share label:hover {
+  background: var(--hover);
+}
+.lib-file-name > span,
+.lib-share label span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lib-file-name b {
+  font-weight: 550;
+}
+.lib-file-name > small,
+.lib-share label > small {
+  white-space: nowrap;
+}
+.lib-file-name > svg,
+.lib-end > svg {
+  color: var(--violet);
+  flex: none;
+}
+.lib-file-name small,
+.lib-share small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+.lib-reader {
+  max-width: 1070px;
+}
+.lib-sheets {
+  margin: 18px 0;
+  color: var(--muted);
+  gap: 10px;
+  font-size: 13px;
+}
+.lib-sheets .choose {
+  max-width: 75%;
+  min-width: 0;
+}
+.lib-sheets select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.lib-home details summary {
+  color: var(--deep);
+  font-size: 13px;
+  margin: 9px 0;
+  cursor: pointer;
+}
+.lib-reader .lib-mark,
+.asset-reader tr.lib-mark td {
+  background: var(--lav);
+  outline: 1px solid var(--violet-line, #bbadf9);
+  outline-offset: -1px;
+}
+.asset-reader tr[data-loc] {
+  cursor: pointer;
+}
+.lib-reader [data-loc] {
+  scroll-margin: 80px;
+}
+.lib-reader .katex {
+  cursor: pointer;
+}
+.lib-reader .katex:hover {
+  color: var(--deep);
+}
+.lib-reader .asset-reader {
+  margin-top: 22px;
+}
+.navscroll .lib-group {
+  margin-bottom: 0;
+}
+.navscroll .lib-group h4 {
+  margin-top: 19px;
+}
+.lib-modal {
+  width: min(650px, 95vw);
+}
+.lib-share {
+  max-height: 28vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  margin: 8px 0 18px;
+  border-radius: 10px;
+}
+.lib-share label {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.lib-share input {
+  accent-color: var(--violet);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.lib-share label:has(input:disabled) {
+  opacity: 0.6;
+}
+.lib-bottom {
+  margin-top: 18px;
+}
+.lib-list .lib-end {
+  width: 100%;
+}
+#libReport {
+  color: var(--deep);
+  font-size: 13px;
+}
+#fileProgress {
+  width: 100%;
+  accent-color: var(--violet);
+}
+#fileStatus {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 620px) {
+  .lib-pair {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+  }
+  .lib-pair > svg {
+    display: none;
+  }
+  .lib-pair .lib-end {
+    grid-column: 1;
+  }
+  .lib-pair .lib-unlink {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .lib-file-name {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .lib-file-name > small {
+    flex: 1 0 100%;
+    padding-left: 22px;
+  }
+  .lib-drop {
+    padding: 28px 14px;
+  }
+  .files .panebar .crumb,
+  .resource .panebar .crumb {
+    display: none;
+  }
+  .panebar .primary {
+    padding: 7px 10px;
+  }
+}

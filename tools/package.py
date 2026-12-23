@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import hashlib
+import io
+import json
 from pathlib import Path
 import re
 import sys
@@ -91,16 +94,65 @@ def build_html() -> bytes:
     return html.encode("utf-8")
 
 
+def example_workspace() -> bytes:
+    """Pack only the shipped oscillator example. / 仅打包内置的振子示例。"""
+    def embedded(name):
+        return json.loads(source("assets/" + name).split("=", 1)[1].strip().rstrip(";"))
+
+    demo = embedded("study.js")
+    table = io.StringIO(newline="")
+    writer = csv.writer(table)
+    writer.writerow(["Method / 方法", "h (s)", "RMSE (m/s)", "MAE (m/s)", "max |e| (m/s)"])
+    for row in demo["runs"]:
+        writer.writerow([row["cfg"]["mode"], row["cfg"]["dt"],
+                         *(row["overall"][key] for key in ("rmse", "mae", "max_abs"))])
+    row = next(i for i, run in enumerate(demo["runs"], 2) if run["id"] == "central-0.1")
+    derivation = r"""# Central difference / 中心差分
+
+$$v(t) \approx \frac{x(t+h)-x(t-h)}{2h}$$
+
+Take the slope between two points, one step before and one step after the time of interest.
+Use the links to inspect the Python calculation, then compare the error at the same step size.
+
+在目标时刻前后各取一个点，计算两点之间的斜率。
+通过关联查看 Python 实现，再比较相同步长下的误差。
+
+[Guide / 讲义](Guide.pdf) · [Code / 代码](Oscillator.ipynb) · [Results / 结果](Results.csv)
+"""
+    raw = [
+        ("Velocity.md", "document", derivation.encode()),
+        ("Guide.pdf", "pdf", base64.b64decode(embedded("report.js"))),
+        ("Oscillator.ipynb", "code", (ROOT / "examples/Oscillator.ipynb").read_bytes()),
+        ("Results.csv", "table", table.getvalue().encode()),
+    ]
+    files = [{"path": p, "kind": k, "bytes": len(b), "id": hashlib.sha256(b).hexdigest()}
+             for p, k, b in raw]
+    formula = {"id": files[0]["id"], "loc": "p2"}
+    page = {"id": files[1]["id"], "page": 2, "loc": ""}
+    code = {"id": files[2]["id"], "cell": 4, "line": 8, "loc": ""}
+    result = {"id": files[3]["id"], "loc": f"s1-r{row}"}
+    manifest = {"format": "Vertex", "version": 1, "title": "Oscillator · 简谐振子",
+                "files": files, "links": [{"a": page, "b": formula}, {"a": formula, "b": code},
+                                           {"a": code, "b": result}], "notes": []}
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        archive.writestr(zipfile.ZipInfo("vertex.json"), json.dumps(manifest, ensure_ascii=False).encode())
+        for entry, (_, _, body) in zip(files, raw):
+            archive.writestr(zipfile.ZipInfo("files/" + entry["id"]), body)
+    return buf.getvalue()
+
+
 def package() -> Path:
     # Explicit file allowlist. Never include a user's workspace or old dist/ files.
     files = {
+        "Oscillator.vertex": example_workspace(),
         "Vertex.html": build_html(),
         "Start Vertex.cmd": (TOOLS / "start.cmd").read_text("ascii").replace("\n", "\r\n").encode("ascii"),
         "Start Vertex.sh": (TOOLS / "start.sh").read_text("utf-8").encode("utf-8"),
         "runtime/bridge.py": (TOOLS / "bridge.py").read_text("utf-8").encode("utf-8"),
         "runtime/NOTICE.txt": source("assets/NOTICE.txt").encode("utf-8"),
     }
-    for name in ("README.md", "docs/guide.md", "docs/vertex-en.png", "docs/vertex-zh.png"):
+    for name in ("README.md", "docs/guide.md", "docs/formats.md", "docs/codex.md", "docs/vertex-en.png", "docs/vertex-zh.png"):
         files[name] = (ROOT / name).read_bytes()
     for name in ("LICENSE", "LICENSE.md"):
         if (ROOT / name).is_file():

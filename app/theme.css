@@ -1,0 +1,423 @@
+:root {
+  color-scheme: light;
+  --surface: #fff;
+  --raised: #fff;
+  --hover: #f0f2f8;
+  --accent-fill: var(--violet);
+  --on-accent: #fff;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #151927;
+  --raised: #202638;
+  --canvas: #101520;
+  --hover: #272e43;
+  --ink: #edf0fc;
+  --fg: #d3daee;
+  --muted: #aab6d0;
+  --soft: #9daac7;
+  --line: #333c52;
+  --lav: #332f58;
+  --violet: #b7aaff;
+  --deep: #d0c5ff;
+  --teal: #67e0cd;
+  --amber: #ffba78;
+  --accent-fill: #6752df;
+  --shadow: 0 15px 48px #02051266, 0 3px 8px #02051244;
+  --control-line: #45516a;
+  --violet-line: #60588c;
+  --code: #191f30;
+  scrollbar-color: #49536c transparent;
+}
+[data-theme-switch] .sun,
+[data-theme='dark'] [data-theme-switch] .moon {
+  display: none;
+}
+[data-theme='dark'] [data-theme-switch] .sun {
+  display: inline;
+}
+.topend [data-theme-switch]:hover {
+  background: var(--lav);
+  color: var(--deep);
+}
+
+/* Panels and controls */
+[data-theme='dark'] ::selection {
+  color: #fff;
+  background: #574d99;
+}
+[data-theme='dark'] :is(body, #side, #top, .tabs, dialog, dialog .head) {
+  background: var(--surface);
+  color: var(--ink);
+}
+[data-theme='dark'] :is(#nav, .seg, .pdfstage) {
+  background: var(--canvas);
+}
+.panebar,
+.sidehead {
+  background: var(--surface);
+}
+[data-theme='dark'] :is(.navlink, .lead, .tabs button, .line, .cxbtn) {
+  color: var(--fg);
+}
+[data-theme='dark'] :is(.track, #split) {
+  background: var(--line);
+}
+[data-theme='dark'] #split:is(:hover, :focus-visible),
+[data-theme='dark'] .sizing #split {
+  background: var(--violet);
+}
+[data-theme='dark'] #split:after {
+  border-color: var(--violet-line);
+  background:
+    linear-gradient(
+        90deg,
+        transparent 4px,
+        var(--violet) 4px 5px,
+        transparent 5px 7px,
+        var(--violet) 7px 8px,
+        transparent 8px
+      )
+      center / 100% 14px no-repeat,
+    var(--raised);
+}
+[data-theme='dark'] :is(.project, .linkrow, .searchhit, .plot, .node, .json, .codebox, .ftcell) {
+  border-color: var(--line);
+}
+[data-theme='dark']
+  :is(input:not([type='range']), textarea, select, .find, .line, .cxbtn, .compose, .askbar) {
+  background-color: var(--raised);
+  border-color: var(--control-line);
+}
+[data-theme='dark'] :is(.askbar, .compose, .find):focus-within,
+[data-theme='dark'] :is(input, textarea, select):focus {
+  border-color: var(--violet);
+}
+[data-theme='dark'] :is(textarea, input)::placeholder {
+  color: var(--soft);
+}
+[data-theme='dark'] button:hover:not(:disabled, .logo, .primary, .node),
+[data-theme='dark'] .runtable tbody tr:hover {
+  background: var(--hover);
+  color: var(--deep);
+}
+[data-theme='dark'] :is(.line, .cxbtn):hover {
+  border-color: var(--violet-line);
+}
+[data-theme='dark'] .primary {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+[data-theme='dark'] .primary:hover {
+  background: #5944d6;
+}
+[data-theme='dark'] :is(.on, .tabs button.active, .navlink.current, tr.current td, .foldrow.chosen) {
+  background: var(--lav);
+  color: var(--deep);
+}
+[data-theme='dark'] .seg button.on {
+  background: #38385b;
+  color: var(--deep);
+}
+[data-theme='dark'] :is(.teal, .trio .nodeico) {
+  background: #173a39;
+  color: var(--teal);
+}
+[data-theme='dark'] .warn {
+  background: #412e24;
+}
+[data-theme='dark'] #veil,
+[data-theme='dark'] dialog::backdrop {
+  background: #030613a1;
+}
+
+/* Research pages, formula highlighting and data plots */
+[data-theme='dark'] .plot {
+  background: linear-gradient(180deg, #1d2336, var(--surface) 72%);
+}
+[data-theme='dark'] .curve g {
+  fill: var(--muted);
+}
+[data-theme='dark'] .curve g path {
+  stroke: var(--line);
+}
+[data-theme='dark'] .curve [stroke='#bdc6db'] {
+  stroke: #58627c;
+}
+[data-theme='dark'] .curve :is([stroke='#5844ed'], [stroke='#6555d8']) {
+  stroke: var(--violet);
+}
+[data-theme='dark'] .curve [stroke='#007e74'] {
+  stroke: var(--teal);
+}
+[data-theme='dark'] .curve circle {
+  stroke: var(--surface);
+  fill: var(--violet);
+}
+[data-theme='dark'] .legend i,
+[data-theme='dark'] .rail i:before {
+  background: var(--surface);
+  border-color: var(--soft);
+}
+[data-theme='dark'] .legend .full,
+[data-theme='dark'] .rail i:after {
+  background: var(--violet);
+  border-color: var(--violet);
+}
+[data-theme='dark'] .rail {
+  background: linear-gradient(to right, var(--line) 1px, transparent 1px) left center/20% 100%;
+}
+[data-theme='dark'] .rail:before {
+  background: var(--line);
+}
+[data-theme='dark'] .foldrow.chosen .rail i:after {
+  box-shadow: 0 0 0 4px var(--violet-line);
+}
+[data-theme='dark'] :is(.finding, .lineinfo, blockquote, .filepick) {
+  background: #22243d;
+  border-color: var(--violet-line);
+  color: var(--fg);
+}
+[data-theme='dark'] .tex .katex-html [data-term]:is(:hover, .marked),
+[data-theme='dark'] [data-term].marked {
+  background: #493e79;
+  color: var(--ink);
+}
+[data-theme='dark'] .term {
+  border-color: var(--violet-line);
+}
+[data-theme='dark'] .term.active {
+  border-color: var(--violet);
+}
+[data-theme='dark'] :is(th, .node, .changeSet) {
+  background: var(--raised);
+}
+[data-theme='dark'] .graph {
+  background:
+    radial-gradient(#384056 0.85px, transparent 1px) 0 0/19px 19px,
+    var(--canvas);
+}
+[data-theme='dark'] .node:is(.active, :hover) {
+  background: #2b2a49;
+  border-color: var(--violet);
+}
+[data-theme='dark'] .nodeico {
+  background: var(--lav);
+}
+[data-theme='dark'] :is(.fork, .downline):not(.dashed) {
+  --border: 1.5px solid #6c7699;
+}
+
+/* Code, changes and inline answers */
+[data-theme='dark'] :is(.codebox, .json) {
+  background: var(--code);
+}
+[data-theme='dark'] .codeLine button {
+  color: var(--soft);
+}
+[data-theme='dark'] .codeLine.selected {
+  background: var(--lav);
+}
+[data-theme='dark'] .changeLine.minus {
+  background: #412932;
+}
+[data-theme='dark'] .minus b {
+  color: #ffad95;
+}
+[data-theme='dark'] .changeLine.plus {
+  background: #163a35;
+}
+[data-theme='dark'] :is(.py-keyword, .py-function) {
+  color: #c1b2ff;
+}
+[data-theme='dark'] .py-string {
+  color: #7de6d1;
+}
+[data-theme='dark'] .py-literal {
+  color: #ffbc94;
+}
+[data-theme='dark'] :is(dialog, #pop) {
+  box-shadow: var(--shadow);
+  border: 1px solid var(--control-line);
+}
+[data-theme='dark'] #pop {
+  background: var(--surface);
+}
+[data-theme='dark'] .turn.question {
+  color: var(--ink);
+}
+[data-theme='dark'] :is(.turn, .notetext, .cellprose) code {
+  background: var(--hover);
+  color: var(--deep);
+}
+[data-theme='dark'] #notice {
+  background: #e0e5f7;
+  color: #162038;
+}
+
+/* Keep PDF images and PDF.js's transparent selectable text layer true to the original. */
+[data-theme='dark'] .pageMount.reflow {
+  color: var(--fg);
+  background: var(--raised);
+}
+[data-theme='dark'] .textLayer ::selection {
+  color: transparent;
+  background: #7669f54d;
+}
+[data-theme='dark'] .textLayer br::selection {
+  background: transparent;
+}
+[data-theme='dark'] .boxshape {
+  border-color: #5545d9;
+}
+
+/* Keep the tools visible beside the six views, then move the views below the reader. */
+.topend {
+  gap: 6px;
+}
+@media (min-width: 741px) and (max-width: 1240px) {
+  #top {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .brand .project {
+    display: none;
+  }
+  .tabs {
+    justify-content: center;
+    gap: 2px;
+  }
+  .tabs button {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+}
+@media (min-width: 741px) and (max-width: 1010px) {
+  .tabs button svg {
+    display: none;
+  }
+  .tabs button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .topend .cxbtn span {
+    display: none;
+  }
+}
+@media (max-width: 885px) {
+  .topend {
+    gap: 3px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 740px) {
+  #top .tabs button {
+    flex: 1;
+    padding-inline: 2px !important;
+    max-width: 90px;
+  }
+  #top .tabs {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 380px) {
+  #top {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .brand,
+  .topend {
+    gap: 2px;
+  }
+  .logo {
+    font-size: 18px;
+    gap: 4px;
+  }
+  #top .navicon {
+    width: 28px;
+  }
+  .topend .cxbtn {
+    padding-inline: 6px;
+  }
+}
+/* Use the available pane width, including when a side panel is expanded. */
+.lib-file-name,
+.lib-end {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.asset-grid th:first-child {
+  white-space: nowrap;
+}
+.panebar .crumb,
+.sidehead .choose,
+.paperfoot .pdfready,
+.askmeta {
+  min-width: 0;
+}
+.panebar .crumb b {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.paperbar,
+.paperfoot {
+  flex-shrink: 0;
+}
+.pdfacts {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+@container (max-width: 480px) {
+  .curve text {
+    font-size: 17px;
+  }
+  .asset-grid .asset-series text {
+    font-size: 19px;
+  }
+  .curve,
+  .asset-grid .asset-series svg {
+    overflow: visible;
+  }
+  .pdfacts {
+    gap: 2px;
+  }
+  .pdfacts button {
+    gap: 4px;
+    min-height: 31px;
+  }
+  .sidehead,
+  .panebar {
+    gap: 5px;
+  }
+  .paperfoot {
+    line-height: 1.35;
+  }
+}
+@container (max-width: 380px) {
+  .panebar :is(.line, .on) {
+    padding-inline: 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .paperbar .pdfacts .quiet:not(.square) .ico,
+  .paperbar .pdfacts .on:not(.square) .ico {
+    display: none;
+  }
+  .sampleRead .stat b {
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  #pop.quick button {
+    gap: 3px;
+    padding-inline: 6px;
+  }
+  #pop.quick button:not(.square) .ico {
+    display: none;
+  }
+  #pop.answer {
+    padding-inline: 10px;
+  }
+}

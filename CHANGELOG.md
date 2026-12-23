@@ -1,5 +1,23 @@
 # Release notes · 发行说明
 
+## v1.1.0
+
+**Portable research workspaces · 可分享的研究资料库**
+
+[Download Vertex.zip · 下载发行包](https://github.com/Wei20011014/Vertex/releases/download/v1.1.0/Vertex.zip) · [Guide · 使用指南](https://github.com/Wei20011014/Vertex/blob/v1.1.0/docs/guide.md)
+
+Extract **Vertex.zip** and open **Vertex.html** with a recent Edge or Chrome. Drag the included **Oscillator.vertex** into the window to try the links between an equation, Python, a PDF and a table. Keep your previous version and back up your notes before changing locations.<br>
+解压 **Vertex.zip**，用新版 Edge 或 Chrome 打开 **Vertex.html**。拖入随附的 **Oscillator.vertex**，体验公式、Python、PDF 与表格之间的跳转。切换打开位置前请保留旧版并备份笔记。
+
+- Import files, folders or ZIP archives into a local workspace. Read documents, equations, source code and tables offline.<br>
+  将文件、文件夹或 ZIP 导入本机资料库，离线查看文档、公式、源代码和表格。
+- Link passages and export the original files, links and selected notes as a **.vertex** package. Review original files for hidden data before sharing.<br>
+  关联原文位置，导出含原件、关联和指定笔记的 **.vertex** 分享包。分享前请检查原件中的隐藏内容。
+- Switch between light and dark themes or English and Simplified Chinese while keeping your place and question drafts.<br>
+  切换深浅色及中英文时，保留阅读位置与提问草稿。
+- Choose compatible Codex options across the sidebar, popup and PDF summaries. The optional local bridge remains read-only. Web search starts off.<br>
+  侧栏、浮窗和 PDF 预读共用与本机 Codex 兼容的设置。可选的本机服务保持只读，默认关闭联网搜索。
+
 ## v1.0.0
 
 **First public release · 首个公开版本**

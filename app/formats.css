@@ -1,0 +1,228 @@
+/* Local file reading area / 本地文件阅读区 */
+.asset-reader {
+  --sheet-bg: #fff;
+  --sheet-head: #f1f4fa;
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto;
+}
+html[data-theme='dark'] .asset-reader {
+  --sheet-bg: #191f31;
+  --sheet-head: #232c42;
+}
+.asset-reader > :first-child {
+  margin-top: 0;
+}
+.asset-reader :where(p, .asset-p, blockquote, .asset-bullet, h2, h3, pre) {
+  max-width: 49rem;
+  margin: 0 auto 1em;
+  text-align: left;
+}
+.asset-reader :where(h2, h3) {
+  color: var(--ink);
+  line-height: 1.33;
+  font-weight: 650;
+  margin-top: 1.6em;
+  margin-bottom: 0.55em;
+}
+.asset-reader h2 {
+  font-size: 1.52em;
+}
+.asset-reader h3 {
+  font-size: 1.2em;
+}
+.asset-reader p {
+  white-space: pre-wrap;
+}
+.asset-reader blockquote {
+  padding: 0.55em 1em;
+  margin-block: 1.2em;
+  border-left: 3px solid var(--violet);
+  background: var(--canvas);
+}
+.asset-reader .asset-bullet {
+  position: relative;
+  padding-left: 1.25em;
+  margin-bottom: 0.4em;
+}
+.asset-reader .asset-bullet::before {
+  content: '•';
+  position: absolute;
+  left: 0.2em;
+  color: var(--violet);
+}
+.asset-reader .asset-citation {
+  color: var(--teal);
+  font-weight: 500;
+}
+.asset-reader .asset-hint {
+  margin-bottom: 1.25em;
+  padding: 0.6em 1em;
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  border-radius: 8px;
+  max-width: none;
+}
+.asset-reader pre,
+.asset-reader code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  font:
+    13px/1.65 Consolas,
+    'Cascadia Code',
+    monospace;
+  color: var(--ink);
+}
+.asset-reader pre,
+.asset-reader :not(pre) > code {
+  padding: 0.1em 0.3em;
+  background: var(--canvas);
+  border-radius: 4px;
+}
+.asset-reader pre {
+  padding: 1em;
+  max-width: 100%;
+}
+.asset-reader pre.asset-source {
+  background: transparent;
+  padding: 0;
+}
+.asset-reader .katex-display {
+  overflow: auto hidden;
+  padding: 0.25em 0;
+  max-width: 100%;
+}
+.asset-reader :not(.katex-display) > .katex {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+  overflow: auto hidden;
+  padding: 0.15em 0;
+}
+.asset-reader .asset-equation {
+  margin: 1em auto;
+  max-width: 100%;
+}
+.asset-reader figure {
+  margin: 1.25em auto;
+}
+.asset-reader img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1em auto;
+  border-radius: 6px;
+}
+.asset-reader [data-loc] {
+  scroll-margin-block: 4em;
+}
+.asset-grid {
+  max-width: 100%;
+  margin: 1.25em auto 2em;
+}
+.asset-grid .asset-sheet-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5em 1em;
+  margin-bottom: 0.5em;
+  color: var(--ink);
+}
+.asset-sheet-name small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.asset-grid .asset-scroll {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  width: 100%;
+  max-height: 60vh;
+  overflow: auto;
+  background: var(--sheet-bg);
+  scrollbar-color: var(--soft) transparent;
+  scrollbar-width: thin;
+}
+.asset-grid .asset-scroll:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.asset-grid table {
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--sheet-bg);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.asset-grid :is(th, td) {
+  padding: 7px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  min-width: 8ch;
+  max-width: 42ch;
+}
+.asset-grid tr > :last-child {
+  border-right: 0;
+}
+.asset-grid tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.asset-grid th {
+  position: sticky;
+  background: var(--sheet-head);
+  color: var(--muted);
+  text-align: center;
+  font-weight: 600;
+  min-width: 4ch;
+}
+.asset-grid th:first-child {
+  left: 0;
+  width: 1%;
+  z-index: 1;
+}
+.asset-grid thead th {
+  top: 0;
+  z-index: 2;
+}
+.asset-grid thead th:first-child {
+  z-index: 3;
+}
+.asset-grid .asset-label {
+  font-weight: 650;
+  background: var(--canvas);
+}
+.asset-grid tbody tr:hover {
+  background: var(--lav);
+}
+.asset-grid .asset-series {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0.7em;
+}
+.asset-grid .asset-series figcaption {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--violet);
+}
+.asset-grid .asset-series svg {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}

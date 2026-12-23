@@ -109,7 +109,7 @@ function codeBlock(b, k, first = 0, last = 0, compact = false) {
 function bookPage() {
   const label = data.nb[st.book],
     ref = source();
-  return `<article class="sheet book" data-scope="notebook"><div class="row spread flow"><div class="kicker">${ic('FileCode2')} ${tr('Source · Read only', '源文件 · 只读')}</div><div class="row">${btn('diff', tr('Compare revision', '对比版本'), 'Columns2', 'line') + btn('downloadNB', tr('Save a copy', '导出副本'), 'Download', 'line')}</div></div>
+  return `<article class="sheet book" data-scope="notebook"><div class="row spread flow"><div class="kicker">${ic('FileCode2')} ${tr('Source · Read only', '源文件 · 只读')}</div><div class="row">${(!label.format || ['ipynb', 'py'].includes(label.format) ? btn('diff', tr('Compare revision', '对比版本'), 'Columns2', 'line') : '') + btn('downloadNB', tr('Save a copy', '导出副本'), 'Download', 'line')}</div></div>
  <h1>${esc(label.name)}</h1>
  <div class="row flow">${sel(
    'book',
@@ -121,7 +121,7 @@ function bookPage() {
    tr('Go to cell', '转到单元'),
    label.cells.map((c, i) => [
      i + 1,
-     `${tr('Cell', '单元')} ${i + 1} · ${c.kind === 'code' ? 'Python' : tr('Text', '说明')}`,
+     `${tr('Cell', '单元')} ${i + 1} · ${c.kind === 'code' ? (label.format && !['ipynb', 'py'].includes(label.format) ? esc(label.format.toUpperCase()) : 'Python') : tr('Text', '说明')}`,
    ]),
    st.cell
  )}</div>
@@ -168,48 +168,4 @@ function compareNote() {
    .join('')}
  ${subhead(tr('My notes', '我的笔记'), btn('memo', tr('Add', '新建'), 'Plus', 'text'))}
  ${noteList(prefs.notes.filter((n) => n.section === st.section))}</div>`;
-}
-// Imported sources live only in this tab. Outputs and executable metadata are discarded.
-async function openLocalCode(file) {
-  if (!file) return;
-  try {
-    if (file.size > 12 * 1024 * 1024) throw Error(tr('File exceeds 12 MB.', '文件大于 12 MB。'));
-    const bytes = await file.arrayBuffer(),
-      src = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    const isPy = /\.py$/i.test(file.name);
-    if (!isPy && !/\.ipynb$/i.test(file.name)) throw TypeError();
-    const raw = isPy ? [{ cell_type: 'code', source: src }] : JSON.parse(src).cells;
-    if (!Array.isArray(raw) || !raw.length || raw.length > 1000) throw TypeError();
-    const cells = raw.map((c) => {
-      const v = c.source,
-        source =
-          typeof v === 'string'
-            ? v
-            : Array.isArray(v) && v.every((s) => typeof s === 'string')
-              ? v.join('')
-              : null;
-      if (source === null || typeof c.cell_type !== 'string') throw TypeError();
-      return { kind: c.cell_type, source: source.replace(/\r\n?/g, '\n') };
-    });
-    flatSource(cells);
-    const key =
-      'local' +
-      Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) =>
-        b.toString(16).padStart(2, '0')
-      ).join('');
-    data.nb[key] = { name: file.name, cells, isPy };
-    revision = null;
-    dlg.close();
-    showBook(key, 1);
-  } catch (e) {
-    toast(
-      e instanceof SyntaxError || e instanceof TypeError
-        ? tr(
-            'Open a UTF-8 Python file or a notebook with 1–1,000 cells.',
-            '请选择 UTF-8 的 Python 文件或包含 1 到 1,000 个单元的笔记本。'
-          )
-        : e.message,
-      4800
-    );
-  }
 }

@@ -125,6 +125,7 @@ function refreshLabels() {
     ),
   };
   views = {
+    project: [tr('Files', '资料库'), 'FolderOpen'],
     study: [tr('Study', '研究'), 'BookOpen'],
     map: [tr('Map', '画布'), 'Workflow'],
     runs: [tr('Runs', '实验库'), 'Table2'],

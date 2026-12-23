@@ -622,6 +622,7 @@ async function importPdf(blob, name) {
     }
     if (!active()) return;
     if (dlg.open) dlg.close();
+    await includePaper(blob,info.name,id);
     goPaper(id, start);
   } catch (e) {
     if (id && !paper.info[id]) paper.files.delete(id);

@@ -41,7 +41,11 @@ D.addEventListener('change', (e) => {
     x.value = '';
   }
   if (x.id === 'openCode') {
-    openLocalCode(x.files[0]);
+    importFiles([...x.files]);
+    x.value = '';
+  }
+  if (x.id === 'projectFiles' || x.id === 'projectFolder') {
+    importFiles([...x.files], x.id === 'projectFiles');
     x.value = '';
   }
   if (x.id === 'reviewFile') {
@@ -170,6 +174,7 @@ D.addEventListener(
       !pop.hidden &&
       e.target instanceof Element &&
       !e.target.closest('#pop') &&
+      !isLanguageScroll(e.target) &&
       e.target.matches('#main,.pdfstage,.sidecontent')
     )
       closePop();
@@ -205,12 +210,17 @@ D.addEventListener('dragover', (e) => {
 D.addEventListener('drop', (e) => {
   if (!e.dataTransfer?.files.length) return;
   e.preventDefault();
-  const file = e.dataTransfer.files[0];
-  if (/\.(ipynb|py)$/i.test(file.name)) openLocalCode(file);
-  else importPdf(file);
+  const entries = [...e.dataTransfer.items]
+    .filter((x) => x.kind === 'file')
+    .map((x) => x.webkitGetAsEntry?.());
+  droppedFiles(entries, [...e.dataTransfer.files])
+    .then((files) => importFiles(files))
+    .catch(fail);
 });
+$('#projectFiles').accept = [...assetExtensions, '.zip', '.vertex'].join(',');
 render();
 connect();
+bootProject();
 if (location.protocol === 'http:' && location.hostname === '127.0.0.1')
   setInterval(
     () =>

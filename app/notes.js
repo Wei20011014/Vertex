@@ -12,6 +12,7 @@ function restoreFocus(o) {
   }
 }
 function sourceStamp(c) {
+  if (c.kind === 'resource') return c.asset;
   if (c.pdf) return c.pdf.id === 'brief' ? data.sources['Oscillator.pdf'] : c.pdf.id.slice(3);
   if (c.kind === 'run') return runMap[c.run]?.hash;
   const key = c.ref?.[0] || 'demo';
@@ -35,9 +36,15 @@ function cleanNote(n) {
       string(c.title, 1024) &&
       string(c.text, 3500)
   );
-  check(['pdf', 'run', 'code', 'study'].includes(c.kind));
+  check(['pdf', 'run', 'code', 'study', 'resource'].includes(c.kind));
   const ctx = { kind: c.kind, title: c.title, text: c.text, section: c.section };
-  if (c.kind === 'pdf') {
+  if (c.kind === 'resource') {
+    check(
+      string(c.asset, 64) && idPattern.test(c.asset) && string(c.loc, 80) && /^[a-zA-Z0-9_.-]*$/.test(c.loc)
+    );
+    ctx.asset = c.asset;
+    ctx.loc = c.loc;
+  } else if (c.kind === 'pdf') {
     const p = c.pdf;
     check(string(p.id, 67) && /^(brief|doc[0-9a-f]{64})$/.test(p.id) && positive(p.p));
     if (p.text != null) check(string(p.text, 3500));
@@ -133,6 +140,8 @@ function saveNote() {
 }
 function sourceWarning(n) {
   const c = n.ctx;
+  if (c.kind === 'resource' && !shelfItem(c.asset))
+    return tr('Open the original workspace to follow this link.', '请打开原资料库，再返回出处。');
   if (c.kind === 'code' && !Object.hasOwn(data.nb, c.ref[0]))
     return tr('Reopen the original code file to follow this link.', '请先重新打开原代码文件，再返回出处。');
   if (c.pdf && !Object.hasOwn(paper.info, c.pdf.id))
@@ -233,6 +242,8 @@ async function loadNotes(file) {
 function restoreNote(n) {
   const c = n.ctx;
   dlg.close();
+  if (c.kind === 'resource')
+    return shelfItem(c.asset) ? openAsset(contextAnchor(c)) : toast(sourceWarning(n));
   if (c.pdf) return goPaper(c.pdf.id, c.pdf.p, c.pdf);
   if (c.kind === 'run') return showRun(c.run, true);
   if (c.kind === 'code') {
@@ -274,6 +285,17 @@ function searchAll(q) {
           '',
           'searchhit'
         )
+      );
+  }
+  for (const item of library.items) {
+    const lower = item.parsed.text?.toLowerCase() || '';
+    const offset = q ? lower.indexOf(q) : -1;
+    if (item.path.toLowerCase().includes(q) || offset >= 0)
+      hit(
+        'libOpen:' + item.id,
+        libraryIcon(item),
+        item.path,
+        offset < 0 ? shelfName() : item.parsed.text.slice(Math.max(0, offset - 35), offset + 100)
       );
   }
   for (const [k, v] of Object.entries(chapters)) {

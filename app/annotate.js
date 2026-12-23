@@ -39,10 +39,20 @@ async function connect() {
     bridge.info = tr('Disconnected', '本机连接已断开');
   }
   if (st.side === 'codex') renderSide();
+  if ($('#codexOptions')?.open) {
+    cxRender();
+    if (bridge.ready && !cxMeta) cxLoad();
+  }
 }
 async function apiCall(op, args, binary = false) {
-  if (!bridge.active || !bridge.token || !['pdf', 'ask'].includes(op) || (op === 'ask' && !bridge.ready))
+  if (
+    !bridge.active ||
+    !bridge.token ||
+    !['pdf', 'ask', 'options'].includes(op) ||
+    (op !== 'pdf' && !bridge.ready)
+  )
     throw Error(tr('The local service is unavailable.', '本机服务暂不可用。'));
+  if (op === 'ask') args = { options: cxRequestSettings(), ...args };
   const res = await fetch('/api/' + op, {
     method: 'POST',
     redirect: 'error',
@@ -51,12 +61,15 @@ async function apiCall(op, args, binary = false) {
   });
   if (binary && res.ok) return res;
   const o = await res.json();
-  if (!res.ok || o.error) throw Error(o.error || tr('Request failed.', '请求失败。'));
+  if (!res.ok || o.error) throw Error(cxBridgeText(o.error) || tr('Request failed.', '请求失败。'));
+  if (op === 'ask') cxRemember(o);
   return o;
 }
 function contextFor(el, text, pdf = null) {
   const code = el?.closest('[data-nb]'),
     doc = el?.closest('[data-pdf]');
+  if (!code && !doc && !pdf && st.view === 'resource' && typeof resourceContext === 'function')
+    return resourceContext(el, text);
   let section = st.section,
     ref = null,
     title = '',
@@ -100,6 +113,9 @@ function contextFor(el, text, pdf = null) {
   };
 }
 function mainContext() {
+  if (st.view === 'project')
+    return { kind: 'resource', text: shelfName(), title: shelfName(), section: st.section, excerpt: '' };
+  if (st.view === 'resource' && typeof resourceContext === 'function') return resourceContext(null, '');
   if (st.view === 'pdf') {
     const p = pageNow(),
       id = paper.current;
@@ -208,6 +224,8 @@ const glossary = [
     'In simple harmonic motion, displacement follows a sinusoid. Here $x=A\\cos(\\omega t)$ starts at maximum displacement and zero velocity.',
     '简谐运动的位移随时间按正弦或余弦规律变化。这里 $x=A\\cos(\\omega t)$ 从最大位移开始，初速度为零。',
   ],
+];
+const pythonGlossary = [
   [
     /\brange\(/,
     'In Python, range(start, stop) includes start and stops before stop. The default step is one.',
@@ -235,7 +253,14 @@ const glossary = [
   ],
 ];
 async function localExplain(ctx, q = '') {
-  const match = glossary.find(([re]) => re.test(q)) || glossary.find(([re]) => re.test(ctx.text));
+  if (ctx.kind === 'resource') return ctx.excerpt || ctx.text;
+  const book = ctx.ref?.[0];
+  const entries = book?.startsWith('local')
+    ? ['py', 'pyw', 'python', 'ipynb'].includes(data.nb[book]?.format)
+      ? pythonGlossary
+      : []
+    : [...glossary, ...pythonGlossary];
+  const match = entries.find(([re]) => re.test(q)) || entries.find(([re]) => re.test(ctx.text));
   if (ctx.pdf && ctx.pdf.id !== 'brief') {
     const page = await pageText(ctx.pdf.id, ctx.pdf.p);
     const i = page.indexOf(ctx.text.slice(0, 28));
@@ -308,16 +333,13 @@ function showSelection(c, rect) {
   pop.className = 'quick';
   pop.dataset.useCodex = bridge.ready ? 'yes' : 'no';
   const explain = bridge.ready ? tr('Explain via Codex', 'Codex 解释') : tr('Explain', '解释');
-  const explainTitle = bridge.ready
-    ? tr(
-        'Send the selection and context to Codex for an explanation',
-        '将选区与相关上下文发送给 Codex 解释'
-      )
-    : tr('Look up offline references', '查本地参考资料');
+  const explainTitle = bridge.ready ? cxHint() : tr('Look up offline references', '查本地参考资料');
   pop.innerHTML =
     btn('explain', explain, 'Sparkles', '', explainTitle) +
     btn('ask', tr('Ask', '提问'), 'MessageSquare') +
-    btn('relate', tr('Compare', '对照'), 'Columns2') +
+    (shelfItem(assetKey(c))
+      ? btn('relate', linkStart ? tr('Link here', '关联到这里') : tr('Link', '关联'), 'Link2')
+      : btn('relate', tr('Compare', '对照'), 'Columns2')) +
     ib('memoSel', tr('Save to notes', '摘录到笔记'), 'Bookmark') +
     ib('closepop', tr('Close', '收起'), 'X');
   placePop(true);
@@ -342,9 +364,7 @@ function popDetail() {
     ? tr('Ask a follow-up…', '继续追问…')
     : tr('What would you like to know?', '想了解选中的哪一部分？');
   const online = bridge.ready && pop.dataset.useCodex === 'yes';
-  const hint = online
-    ? tr('Sends selected text and context to Codex', '发送选区与相关上下文给 Codex')
-    : tr('Offline · Local references', '离线 · 术语与研究笔记');
+  const hint = online ? cxHint() : tr('Offline · Local references', '离线 · 术语与研究笔记');
   const log = convo
     .map((m, i) => {
       const user = m.role === 'q';
@@ -363,7 +383,7 @@ function popDetail() {
   pop.innerHTML = `<div class="pophandle"><span class="truncate">${esc(selection.title)}</span><span class="spacer"></span>${tools}</div>
  <blockquote>${esc(selection.text)}</blockquote><div id="chatlog" aria-live="polite">${log}</div>
  <div class="askbar"><textarea id="askText" aria-label="${tr('Ask about the selection', '在浮窗中提问')}" rows="2" placeholder="${placeholder}">${esc(qtext)}</textarea>${ib('sendask', online ? tr('Send question', '发送问题') : tr('Look up', '查询'), 'ArrowUp', 'primary')}</div>
- <div class="small muted askmeta">${hint}${btn('copyq', tr('Copy', '复制提问'), 'Copy', 'text')}</div>`;
+ <div class="small muted askmeta">${online ? '<span data-cx-hint>' + hint + '</span>' + cxButton() : hint}${btn('copyq', tr('Copy', '复制提问'), 'Copy', 'text')}</div>`;
   $('#chatlog').scrollTop = $('#chatlog').scrollHeight;
   if (!isAsk || !pinned) placePop();
 }
@@ -386,10 +406,13 @@ async function askPop(explicit) {
   convo.push(reply);
   popDetail();
   try {
-    if (online) reply.text = (await askAI(ctx, query, hist)).text;
-    else {
+    if (online) {
+      const result = await askAI(ctx, query, hist);
+      reply.text = result.text;
+      reply.label = cxResultLabel(result);
+    } else {
       reply.label =
-        ctx.pdf?.id && ctx.pdf.id !== 'brief'
+        ctx.kind === 'resource' || (ctx.pdf?.id && ctx.pdf.id !== 'brief')
           ? tr('Local excerpt', '本地原文')
           : tr('Offline reference', '离线资料');
       reply.text = await localExplain(ctx, query);
@@ -440,45 +463,52 @@ function attachCode(c) {
       .slice(0, 12500)
   );
 }
-function basicPrompt(c, q) {
+function basicPrompt(c, q, nearby = cxPrefs.context === 'nearby') {
   const task = q || tr('Briefly explain this passage in context.', '请结合上下文简要解释它。');
   const what = tr('Question', '问题') + '\n' + task;
   const location = tr('Reading in Vertex', '在 Vertex 中阅读') + '\n' + c.title;
   const quote = tr('Selection', '选中内容') + '\n' + c.text;
-  return [what, location, quote, c.kind === 'revision' ? c.evidence : attachCode(c)]
+  return [what, location, quote, c.kind === 'revision' ? c.evidence : nearby ? attachCode(c) : '']
     .filter(Boolean)
     .join('\n\n');
 }
 async function askAI(ctx, q, hist) {
+  const options = cxRequestSettings(),
+    nearby = cxPrefs.context === 'nearby',
+    history = Number(cxPrefs.history);
   let evidence = '';
   if (ctx.kind === 'revision')
     evidence = tr(
       'Review the supplied diff only. State where more context is needed.',
       '仅依据所给差异检查，请说明哪些判断需要更多上下文。'
     );
+  else if (!nearby) evidence = '';
+  else if (ctx.kind === 'resource') evidence = String(ctx.excerpt || '').slice(0, 3000);
   else if (ctx.pdf) evidence = await pdfContext(ctx.pdf.id, ctx.pdf.p, ctx.text);
   else if (ctx.kind === 'run') evidence = JSON.stringify(runMap[ctx.run] || {});
-  else if (ctx.kind === 'study' || ctx.ref?.[0] === 'demo') {
+  else if (!ctx.ref?.[0]?.startsWith('local') && (ctx.kind === 'study' || ctx.ref?.[0] === 'demo')) {
     evidence = tips[ctx.section] || '';
     if (ctx.focus)
       evidence += '\n' + tr('View settings', '界面选择') + '\n' + JSON.stringify(ctx.focus).slice(0, 900);
     if (ctx.section === 'error') evidence += '\n' + JSON.stringify(data.runs).slice(0, 5000);
   }
-  const prev = hist
+  const prev = (history ? hist.slice(-history) : [])
     .map((m) => (m.role === 'q' ? tr('User', '用户') : tr('Answer', '回答')) + '\n' + m.text)
     .join('\n')
     .slice(-4000);
   const parts = [
-    basicPrompt(ctx, q),
+    basicPrompt(ctx, q, nearby),
     prev && tr('Recent conversation', '最近的对话') + '\n' + prev,
     evidence && tr('Source material', '摘录与证据') + '\n' + evidence,
   ];
-  return apiCall('ask', { prompt: parts.filter(Boolean).join('\n\n').slice(0, 36500) });
+  return apiCall('ask', { prompt: parts.filter(Boolean).join('\n\n').slice(0, 36500), options });
 }
 function openCodex(c = null, draft = '') {
   if (c) {
     const before = bridge.context;
     const changed =
+      assetKey(before) !== assetKey(c) ||
+      before?.loc !== c.loc ||
       before?.title !== c.title ||
       before?.text !== c.text ||
       before?.pdf?.id !== c.pdf?.id ||
@@ -501,8 +531,8 @@ function codexPanel() {
   const c = bridge.context || mainContext();
   const description = bridge.ready
     ? tr(
-        'Send the selection and nearby context to Codex for read-only analysis, suggestions, or a proposed patch.',
-        '发送后由本机 Codex CLI 只读分析所选内容与上下文。可以要求修改建议或补丁，不直接改原文件。'
+        'Send this material to Codex CLI for read-only analysis, suggestions, or a proposed patch.',
+        '发送后由本机 Codex CLI 只读分析所选内容。可以要求修改建议或补丁，不直接改原文件。'
       )
     : bridge.active
       ? tr(
@@ -545,7 +575,7 @@ function codexPanel() {
   );
   return `<div class="codex"><div class="refpanel"><div class="row"><span class="truncate">${esc(c.title)}</span><span class="spacer"></span>${ib('usecurrent', tr('Use current reading position', '改用当前阅读位置'), 'RefreshCw')}</div><blockquote>${esc(c.text)}</blockquote></div>
  <div class="thread" aria-live="polite">${log || intro}</div>
- <div class="compose"><textarea id="draft" rows="4" placeholder="${tr('Ask a question or request a change…', '输入问题或修改要求…')}" aria-label="${tr('Codex draft', 'Codex 任务草稿')}">${esc(bridge.draft)}</textarea><div class="row spread">${copyDraft}<span class="small muted truncate">${esc(bridge.info)}</span>${retry}${send}</div></div></div>`;
+ <div class="compose"><textarea id="draft" rows="4" placeholder="${tr('Ask a question or request a change…', '输入问题或修改要求…')}" aria-label="${tr('Codex draft', 'Codex 任务草稿')}">${esc(bridge.draft)}</textarea>${cxCompact()}<div class="row spread">${copyDraft}<span class="small muted truncate">${esc(cxBridgeText(bridge.info))}</span>${retry}${send}</div></div></div>`;
 }
 async function sendCodex() {
   const ask = bridge.draft.trim();
@@ -558,7 +588,7 @@ async function sendCodex() {
   renderSide();
   try {
     const res = await askAI(ctx, ask, hist);
-    bridge.messages.push({ role: 'a', text: res.text });
+    bridge.messages.push({ role: 'a', text: res.text, label: cxResultLabel(res) });
   } catch (e) {
     bridge.messages.push({ role: 'a', label: tr('Could not complete', '未完成'), text: e.message });
     if (!bridge.draft) bridge.draft = ask;

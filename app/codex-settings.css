@@ -1,0 +1,143 @@
+.cx-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.cx-compact .cx-state {
+  grid-column: span 2;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cx-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  align-content: start;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--fg);
+}
+.cx-field select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  color: var(--ink);
+  padding: 0 6px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.cx-field select:hover:not(:disabled),
+.cx-field select:focus-visible {
+  border-color: var(--violet);
+}
+.cx-field select:disabled {
+  opacity: 0.68;
+  cursor: default;
+}
+.cx-compact select {
+  height: 30px;
+  padding: 0 3px;
+  font-size: 12px;
+}
+.cx-compact .square,
+.askmeta [data-cx-action] {
+  width: 29px;
+  height: 29px;
+  color: var(--deep);
+  flex-shrink: 0;
+}
+.cx-compact .cx-warning {
+  grid-column: 1/-1;
+}
+#codexOptions {
+  width: min(590px, 94vw);
+  overflow: auto;
+}
+#codexOptions .modalbody {
+  display: grid;
+  gap: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+#codexOptions h3 {
+  font-size: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+#codexOptions p,
+#codexOptions h3 {
+  margin: 0;
+}
+#codexOptions .cx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+.cx-policy,
+.cx-notice {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--canvas);
+  color: var(--fg);
+}
+.cx-policy b {
+  color: var(--teal);
+}
+.cx-notice {
+  background: var(--lav);
+  color: var(--deep);
+}
+.cx-warning {
+  font-weight: 400;
+  color: var(--amber);
+}
+.cx-last summary {
+  cursor: pointer;
+  color: var(--deep);
+  font-weight: 550;
+}
+#codexOptions .cx-last p {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+#codexOptions .cx-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cx-actions [data-cx-action='reset'] {
+  margin-right: auto;
+}
+html[data-theme='dark'] .cx-field select {
+  color-scheme: dark;
+}
+html[data-theme='dark'] #codexOptions,
+html[data-theme='dark'] #codexOptions .head {
+  background: #1b2233;
+  color: var(--ink);
+}
+@media (max-width: 500px) {
+  #codexOptions .cx-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #codexOptions .modalbody {
+    padding: 16px;
+  }
+}
+@media (max-height: 560px) {
+  .codex .compose textarea {
+    height: 48px;
+    min-height: 36px;
+  }
+  .codex .refpanel blockquote {
+    max-height: 36px;
+  }
+}

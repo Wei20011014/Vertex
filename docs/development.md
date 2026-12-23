@@ -11,6 +11,7 @@ git clone https://github.com/Wei20011014/Vertex.git
 cd Vertex
 python tools/package.py
 python tools/check_release.py
+python tools/test_codex.py
 ```
 
 Open `dist/Vertex/Vertex.html` to test offline mode. To exercise the local service without launching a browser, run the following command and open the printed URL. Stop it with Ctrl+C.
@@ -35,11 +36,18 @@ With Node.js, npm and a Chromium-compatible browser, install Playwright locally.
 npm install --no-save --package-lock=false playwright@1.62.1
 npx playwright install chromium
 node checks/browser.cjs
+node checks/theme.cjs
+node checks/formats.cjs
+node checks/share.cjs
 ```
 
 The tests run in English and Simplified Chinese. They block external HTTP requests, check the eight numerical results and cover formula links, PDF navigation, notes, diffs, search and small-screen layouts.
 
 测试会分别使用英文和简体中文，阻止外部 HTTP 请求，复核八组数值结果，并检查公式联动、PDF 导航、笔记、版本对比、搜索和小屏布局。
+
+The sharing check opens a package in a fresh browser context, follows the links back to a PDF region, notebook line and table row, and checks for excluded notes, missing attachments and damaged packages.
+
+分享测试在独立的浏览器环境中打开分享包，定位 PDF 选区、笔记本代码行和数据表行，并检查私密笔记、缺失附件及损坏的分享包。
 
 ## Regenerate the example · 重新生成示例
 
@@ -66,5 +74,8 @@ The generator writes `examples/Oscillator.ipynb`, `app/assets/study.js` and `app
 | `app/research.js`, `app/archive.js` | Equations, graphs, experiments and code | 公式、图表、实验与代码 |
 | `app/revision.js` | Source comparison | 源码对比 |
 | `app/paper.js`, `app/annotate.js`, `app/notes.js` | Document reader, contextual questions and notes | 文献阅读、上下文问答与笔记 |
+| `app/projects.js`, `app/library.js`, `app/bundle.js` | Local storage, links and portable workspaces | 本机存储、关联与分享包 |
+| `app/formats.js`, `app/theme.js` | File previews, language and appearance | 文件预览、语言与外观 |
+| `app/codex-settings.js` | Model catalog and request preferences | 模型目录和请求设置 |
 | `tools/bridge.py` | Optional loopback service and Codex CLI | 可选的本机服务与 Codex CLI 接口 |
-| `app/assets/NOTICE.txt` | Third-party licenses for KaTeX, Lucide, PDF.js and fonts | KaTeX、Lucide、PDF.js 及字体的第三方许可 |
+| `app/assets/NOTICE.txt` | Third-party licenses for KaTeX, Lucide, PDF.js, fflate and fonts | KaTeX、Lucide、PDF.js、fflate 及字体的第三方许可 |

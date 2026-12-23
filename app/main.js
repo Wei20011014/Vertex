@@ -3,6 +3,8 @@ const trail = [];
 function pushTrail() {
   const t = {
     view: st.view,
+    resource: st.resource,
+    resourceLoc: st.resourceLoc,
     section: st.section,
     source: st.source,
     term: st.term,
@@ -46,6 +48,10 @@ function goView(view) {
   if (view !== st.view) pushTrail();
   closePop();
   st.view = view;
+  if (['study', 'map', 'runs'].includes(view) && st.source?.[0] !== 'demo') {
+    st.source = null;
+    st.term = '';
+  }
   st.side = '';
   st.prevSide = '';
   st.mobile = false;
@@ -69,24 +75,35 @@ function openSection(s) {
   render();
 }
 function renderTop() {
-  topBar.innerHTML = `<div class="brand">${ib('nav', tr('Navigation', '切换目录'), 'PanelLeft', 'navicon')}<button data-a="view:study" class="logo"><img src="assets/vertex.svg" alt="">Vertex</button><span class="project">${tr('Oscillator', '振子')}</span></div>
+  topBar.innerHTML = `<div class="brand">${ib('nav', tr('Navigation', '切换目录'), 'PanelLeft', 'navicon')}<button data-a="view:study" class="logo"><img src="assets/vertex.svg" alt="">Vertex</button><span class="project">${st.view === 'project' || shelfCurrent() ? esc(shelfName()) : tr('Oscillator', '振子')}</span></div>
  <div class="tabs">${Object.entries(views)
    .map(([v, [label, icon]]) =>
      btn(
        'view:' + v,
        '<span>' + label + '</span>',
        icon,
-       st.view === v || (v === 'study' && st.view === 'book') ? 'active' : '',
+       (
+         st.view === 'resource' || shelfCurrent()
+           ? v === 'project'
+           : st.view === v || (v === 'study' && st.view === 'book')
+       )
+         ? 'active'
+         : '',
        label
      )
    )
    .join('')}</div>
- <div class="topend">${btn('language', tr('中文', 'EN'), '', 'line language', tr('Switch to Chinese', '切换为英文'))}${ib('find', tr('Search · Ctrl + K', '搜索 · Ctrl + K'), 'Search')}${btn('codex', '<span>Codex</span>', 'PanelRight', 'cxbtn ' + (st.side === 'codex' ? 'on' : ''), tr('Toggle Codex', '展开或收起 Codex'))}</div>`;
+ <div class="topend">${themeButton()}${ib('openSettings', tr('Codex settings', 'Codex 设置'), 'Settings2')}${btn('language', tr('中文', 'EN'), '', 'line language', tr('Switch to Chinese', '切换为英文'))}${ib('find', tr('Search · Ctrl + K', '搜索 · Ctrl + K'), 'Search')}${btn('codex', '<span>Codex</span>', 'PanelRight', 'cxbtn ' + (st.side === 'codex' ? 'on' : ''), tr('Toggle Codex', '展开或收起 Codex'))}</div>`;
 }
 function renderNav() {
+  if (st.view === 'project' || shelfCurrent()) {
+    nav.innerHTML = libraryNavigation();
+    layout();
+    return;
+  }
   const count = Object.values(prefs.marks).filter((m) => m === 'yes').length;
   nav.innerHTML = `<div class="navtitle"><strong>${tr('Project', '项目目录')}</strong>${ib('nav', tr('Collapse', '收起目录'), 'PanelLeftClose')}</div>
- <div class="navscroll"><h4>${tr('HARMONIC MOTION', '简谐运动')}</h4>${allSections.map((k) => `<button data-a="sec:${k}" class="navlink ${k === st.section && ['study', 'map'].includes(st.view) ? 'current' : ''}">${ic(chapters[k][1], 16)}<span>${chapters[k][0]}</span>${prefs.marks[k] ? ic(markIcons[prefs.marks[k]], 14) : ''}</button>`).join('')}
+ <div class="navscroll">${btn('libImport', tr('Import files', '导入资料'), 'FolderInput', 'navlink lib-quick')}<h4>${tr('HARMONIC MOTION', '简谐运动')}</h4>${allSections.map((k) => `<button data-a="sec:${k}" class="navlink ${k === st.section && ['study', 'map'].includes(st.view) ? 'current' : ''}">${ic(chapters[k][1], 16)}<span>${chapters[k][0]}</span>${prefs.marks[k] ? ic(markIcons[prefs.marks[k]], 14) : ''}</button>`).join('')}
  <h4>${tr('SOURCES', '资料')}</h4>
  ${btn('paper:1', tr('Guide · 3 pages', '讲义 · 3 页'), 'FileText', 'navlink ' + (st.view === 'pdf' && paper.current === 'brief' ? 'current' : ''))}
  ${btn('books', tr('Source files', '源文件'), 'FileCode2', 'navlink ' + (st.view === 'book' ? 'current' : ''))}
@@ -94,23 +111,8 @@ function renderNav() {
  <h4>${tr('LOCAL FILES', '本机文件')}</h4>
  ${btn('pickCode', tr('Open code', '打开代码'), 'FileUp', 'navlink')}
  ${btn('import', tr('Open PDF', '打开 PDF'), 'BookOpen', 'navlink')}
- </div><div class="navfoot"><div class="row spread"><span>${tr('Reviewed', '已审阅')}</span><strong>${count} / 3</strong></div><div class="track"><i style="width:${(count / 3) * 100}%"></i></div><small>Vertex 1.0 · ${tr('Example project', '示例项目')}</small></div>`;
+ </div><div class="navfoot"><div class="row spread"><span>${tr('Reviewed', '已审阅')}</span><strong>${count} / 3</strong></div><div class="track"><i style="width:${(count / 3) * 100}%"></i></div><small>Vertex 1.1 · ${tr('Example project', '示例项目')}</small></div>`;
   layout();
-}
-function switchLanguage() {
-  const top = main.scrollTop,
-    pdfTop = $('.pdfstage', main)?.scrollTop,
-    sideTop = $('.sidecontent', side)?.scrollTop;
-  prefs.lang = lang = lang === 'en' ? 'zh' : 'en';
-  save();
-  closePop();
-  refreshLabels();
-  refs = makeRefs();
-  if (!bridge.active) bridge.info = tr('Offline', '离线阅读');
-  render();
-  main.scrollTop = top;
-  if (pdfTop && $('.pdfpane', main)) $('.pdfpane', main).dataset.scroll = pdfTop;
-  if (sideTop && $('.sidecontent', side)) $('.sidecontent', side).scrollTop = sideTop;
 }
 function layout() {
   document.body.classList.toggle('slim', !!prefs.narrow);
@@ -138,7 +140,9 @@ function paneBar() {
         ? tr('Source files', '源文件')
         : st.view === 'study'
           ? chapter()[0]
-          : views[st.view][0];
+          : st.view === 'resource'
+            ? shelfCurrent()?.path
+            : views[st.view][0];
   let actions = '';
   if (st.view === 'pdf')
     actions =
@@ -157,16 +161,20 @@ function paneBar() {
             'Columns2',
             st.side === 'compare' ? 'on' : 'line'
           ));
+  if (st.view === 'project') actions = libraryTools();
+  else if (shelfCurrent()) actions = assetTools();
   return `<div class="panebar">${back}<div class="crumb"><span>Vertex</span>${ic('ChevronRight', 13)}<b>${esc(title)}</b></div><span class="spacer"></span>${actions}</div>`;
 }
 function renderMain(keep = false) {
   const h = keep ? main.scrollTop : 0;
   const prev = $('.pdfpane', main);
   prev?._observer?.disconnect();
-  main.className = 'pane ' + st.view;
+  main.className = 'pane ' + (st.view === 'project' ? 'files' : st.view);
   main.innerHTML =
     paneBar() +
     {
+      project: projectPage,
+      resource: resourcePage,
       study: studyPage,
       map: mapPage,
       runs: runsPage,
@@ -175,6 +183,7 @@ function renderMain(keep = false) {
       book: bookPage,
     }[st.view]();
   decorate(main);
+  markResource();
   main.scrollTop = h;
   if (st.view === 'pdf') watchPaper($('.pdfpane', main));
 }
@@ -239,7 +248,13 @@ function render() {
   renderSide();
   D.title =
     'Vertex · ' +
-    (st.view === 'study' ? chapter()[0] : st.view === 'book' ? data.nb[st.book].name : views[st.view][0]);
+    (st.view === 'study'
+      ? chapter()[0]
+      : st.view === 'book'
+        ? data.nb[st.book].name
+        : st.view === 'resource'
+          ? shelfCurrent()?.path
+          : views[st.view][0]);
 }
 function closeSide() {
   st.side = st.side === 'codex' ? st.prevSide : '';
@@ -350,7 +365,7 @@ function literatureIndex() {
         )
       )
       .join('') +
-      `<p class="muted small">${tr('Local source files are read as text in this tab. Outputs are ignored. Reopen files after a refresh.', '本机代码只在当前标签页内以文本形式阅读，忽略运行输出。刷新后请重新选择源文件。')}</p>${btn('pickCode', tr('Open .ipynb or .py', '打开 .ipynb 或 .py'), 'FileUp', 'line')}`
+      `<p class="muted small">${tr('The workspace keeps original files locally. The preview omits notebook outputs.', '资料库在本机保存原文件，预览会略过笔记本运行输出。')}</p>${btn('pickCode', tr('Open .ipynb or .py', '打开 .ipynb 或 .py'), 'FileUp', 'line')}`
   );
 }
 function provenance() {
@@ -368,6 +383,13 @@ function navigateSelect(a, v) {
   switch (a) {
     case 'compare':
       compare(v);
+      break;
+    case 'sheetPick':
+      if (shelfCurrent()?.parsed.tables?.[Number(v)]) {
+        closePop();
+        st.resourceLoc = 's' + (Number(v) + 1);
+        renderMain();
+      }
       break;
     case 'runPick':
       if (Object.hasOwn(runMap, v)) {
@@ -402,6 +424,8 @@ function navigateSelect(a, v) {
 }
 async function act(button) {
   const [a, v, b, x, y] = button.dataset.a.split(':');
+  if (a.startsWith('lib')) return libraryAction(a, v, b, button);
+  if (a === 'openSettings') return openCodexSettings();
   if (
     button.closest('dialog') &&
     ![
@@ -482,6 +506,7 @@ async function act(button) {
       );
       break;
     case 'downloadNB': {
+      if (shelfCurrent()) return download(shelfCurrent().file, fileLabel(shelfCurrent()));
       const notebook = data.nb[st.book];
       if (notebook.isPy) {
         download(new Blob([notebook.cells[0].source], { type: 'text/plain' }), notebook.name);
@@ -629,6 +654,7 @@ async function act(button) {
     case 'relate': {
       const c = selection;
       if (!c) return;
+      if (shelfItem(assetKey(c))) return followLink(contextAnchor(c));
       if (c.pdf && c.pdf.id !== 'brief' && !prefs.links?.[c.pdf.id + ':' + c.pdf.p]) {
         linkTopic();
         return;
@@ -752,6 +778,10 @@ async function act(button) {
         )
       ) {
         const id = paper.current;
+        if (shelfCurrent()) {
+          forgetItem(shelfCurrent());
+          await rememberLibrary();
+        }
         delete prefs.documents?.[id];
         delete paper.info[id];
         delete prefs.docPages[id];
