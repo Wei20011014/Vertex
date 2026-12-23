@@ -1,0 +1,38 @@
+# Release artifacts / 发行文件
+/dist/
+/build/
+/tmp/
+*.zip
+*.tgz
+
+# Local state and secrets / 本机状态和密钥
+.env*
+*.key
+*.pem
+*.p12
+.codex/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.ipynb_checkpoints/
+
+# User content stays outside the repository / 用户资料不进入仓库
+*.pdf
+*.csv
+*.parquet
+*.npy
+*.npz
+*.pt
+*.ipynb
+!examples/Oscillator.ipynb
+*.xlsx
+*.sqlite*
+/local/
+/private/
+/Vertex-notes.*

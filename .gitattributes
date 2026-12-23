@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.woff2 binary
+app/assets/*.js linguist-vendored=true
+app/assets/katex.min.css linguist-vendored=true
+app/assets/report.js linguist-generated=true
+app/assets/study.js linguist-generated=true

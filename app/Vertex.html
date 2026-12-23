@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; connect-src 'self' blob: data: https:; form-action 'none'; base-uri 'none'">
+<title>Vertex · Research workbench / 研究工作台</title>
+<link rel="icon" href="assets/vertex.svg">
+<link rel="stylesheet" href="assets/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<header id="top"></header>
+<div id="desk">
+<nav id="nav" aria-label="Project / 项目目录"></nav>
+<button id="veil" aria-label="Hide navigation / 收起目录" hidden></button>
+<main id="main" class="pane"></main>
+<div role="separator" aria-label="Resize sidebar / 拖动调整侧栏宽度" aria-orientation="vertical" tabindex="0" id="split" hidden></div>
+<aside id="side" class="pane" aria-label="Compare / 对照与 Codex" hidden></aside>
+</div>
+<section id="pop" hidden aria-label="Selection / 选区操作"></section>
+<dialog id="dialog"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<input id="pdfFile" type="file" accept=".pdf,application/pdf" hidden>
+<input id="openCode" type="file" accept=".ipynb,.py" hidden>
+<input id="reviewFile" type="file" accept=".ipynb,.py" hidden>
+<input id="notesFile" type="file" accept=".json,application/json" hidden>
+<script src="assets/katex.min.js"></script>
+<script src="assets/icons.js"></script>
+<script src="assets/study.js"></script>
+<script src="lib.js"></script>
+<script src="research.js"></script>
+<script src="archive.js"></script>
+<script src="revision.js"></script>
+<script src="paper.js"></script>
+<script src="annotate.js"></script>
+<script src="notes.js"></script>
+<script src="main.js"></script>
+<script src="events.js"></script>
+</body></html>
